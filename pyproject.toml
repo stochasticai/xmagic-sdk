@@ -37,7 +37,7 @@ dependencies = [
 # NotImplementedError, so `[anthropic]` / `[google]` would install heavy SDKs
 # that nothing imports — LiteLLM already reaches those vendors. Add an extra
 # next to whichever adapter is actually implemented, as `[openai]` is here.
-openai = ["openai>=1.30"]
+openai = ["openai>=1.30,<3"]  # 3.x moved to httpx2, which respx cannot mock (TODO.md)
 litellm = ["litellm>=1.40"]
 serve = ["starlette>=0.37", "uvicorn>=0.29"]
 # Bounded to one major: mcp 2.0 relocated FastMCP, which broke the generated
