@@ -12,6 +12,10 @@ codebase.**
 
 ### Fixed
 
+- **The `[openai]` extra is capped at `openai<3`.** `openai` 3.x sends
+  requests through `httpx2` instead of `httpx`, which the adapter's test suite
+  cannot mock yet, so 3.x is untested here. Support is tracked in TODO.md.
+
 - **`response_format=` works alongside `tools=`.** A completion that returned
   tool calls was still validated against the requested schema, so the
   combination raised on every call whose model reached for a tool before

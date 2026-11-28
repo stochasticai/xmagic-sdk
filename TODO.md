@@ -363,6 +363,12 @@ day and are still open.
       call site we own (`mcp/client.py`), but the two coexisting in the same
       environment is worth a decision rather than a patch
       ([#34](https://github.com/stochasticai/xmagic-sdk/issues/34))
+- [ ] **Support `openai` 3.x.** 3.0 moved the SDK from `httpx` to `httpx2`, so
+      `respx` no longer intercepts its requests and every OpenAI adapter test
+      reached the real API (34 failures, all 401s; first seen by the drift check
+      on 2026-11-09). The `[openai]` extra is capped `<3` until the adapter tests
+      mock at a layer both stacks share, e.g. an injected `http_client` with a
+      mock transport. Same boundary as #34
 - [x] **Cover the authenticated `xmagic tools --url` path** — done 2026-08-22
       ([#32](https://github.com/stochasticai/xmagic-sdk/issues/32)). The scaffolded
       server now runs under uvicorn on a loopback port in the suite, driven with a
