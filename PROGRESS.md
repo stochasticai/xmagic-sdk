@@ -5,6 +5,31 @@ the plan and [TODO.md](TODO.md) for what's next.
 
 ---
 
+## 2026-12-20 — `openai` 3.x supported
+
+The cap from #76 is lifted: `[openai]` is now `>=1.30,<4`. `openai` 3.0 moved
+the SDK from `httpx` to `httpx2` (on `httpcore2`), which none of respx's
+mockers reach, so every adapter test sent its request to the real API (34
+failures, all 401s). The adapter itself needed nothing.
+
+- **The bridge, in `tests/conftest.py`.** An autouse fixture swaps the
+  OpenAI SDK's own client classes for subclasses whose transport rebuilds
+  each `httpx2` request as an `httpx` one and sends it through
+  `httpx.HTTPTransport`, the method respx patches. Every route in the test
+  files stays as written, and an unmocked request still fails as
+  unmocked. It is scoped to clients the OpenAI SDK builds, never `httpx2`
+  at large, because the MCP tests stream SSE from a real loopback server over
+  `httpx2` and a buffering bridge would break them. On 2.x it does nothing.
+- **Both majors in CI.** The main matrix now resolves 3.x; one entry reruns
+  the suite with `openai>=2,<3`.
+- Not a new crossing in the DESIGN.md §8 sense: nothing in `src` hands an
+  `httpx2` object anywhere, so the #34 decision stands.
+- The declared floor, `openai` 1.30, does not run against `httpx` 0.28
+  (it passes the removed `proxies=`). That was already true before this
+  change and is left for a separate floor bump.
+- Resolving 3.x pulls litellm 1.95 → 1.114 and `httpx2` 2.9 → 2.18. That
+  adds 16 pydantic `ReadOnly` warnings from inside litellm, none from here.
+
 ## 2026-10-18 — 0.6.0 shipped, and the execution loop landed for 0.7.0
 
 The release prepared on 2026-09-22 (#70) finally went out, and the last
