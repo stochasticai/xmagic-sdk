@@ -12,9 +12,11 @@ codebase.**
 
 ### Fixed
 
-- **The `[openai]` extra is capped at `openai<3`.** `openai` 3.x sends
-  requests through `httpx2` instead of `httpx`, which the adapter's test suite
-  cannot mock yet, so 3.x is untested here. Support is tracked in TODO.md.
+- **The `[openai]` extra supports `openai` 3.x** (`>=1.30,<4`). 3.x sends
+  requests through `httpx2` instead of `httpx`; the adapter needed no change,
+  but its tests mock through `respx`, which sees only `httpx`, so the extra was
+  briefly capped at `<3` (#76). The suite now bridges the SDK's `httpx2`
+  transport to `respx`, and CI runs it on both 3.x and 2.x.
 
 - **`response_format=` works alongside `tools=`.** A completion that returned
   tool calls was still validated against the requested schema, so the

@@ -1,7 +1,9 @@
 """Contract tests for the one vendor-native adapter.
 
-The OpenAI SDK is built on httpx, so respx intercepts it the same way the xMagic
-client tests are mocked -- no network, no key, no vendor test double.
+respx intercepts the OpenAI SDK the same way the xMagic client tests are
+mocked -- no network, no key, no vendor test double. On 2.x the SDK is built on
+httpx and respx sees it directly; on 3.x it is built on httpx2, and
+tests/conftest.py bridges it back to respx.
 """
 
 from __future__ import annotations
