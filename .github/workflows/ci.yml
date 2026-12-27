@@ -60,6 +60,14 @@ jobs:
       - name: Test
         run: uv run pytest
 
+      # `[openai]` spans two HTTP stacks: 2.x on httpx, 3.x on httpx2. The sync
+      # above resolves 3.x, so this reruns the suite on 2.x to keep both honest
+      # (tests/conftest.py bridges 3.x to respx; 2.x needs no bridge). One
+      # matrix entry is enough, since the stack split does not depend on Python.
+      - name: Test against openai 2.x
+        if: matrix.python-version == '3.12'
+        run: uv run --with 'openai>=2,<3' pytest
+
   build:
     name: build distributions
     runs-on: ubuntu-latest

@@ -350,7 +350,9 @@ Chosen approach: **local proxy of the hosted xMagic web app**.
   split instead of migrating: the 4 source files are mechanical, but 14 test files
   mock through respx, which intercepts `httpx` only. Revisit on a trigger, not a
   schedule — a third crossing appearing, or `mcp` returning to mainline `httpx`
-  (#34).
+  (#34). `openai` 3.x also runs on `httpx2`, but it builds its own client and
+  nothing of ours crosses into it, so it is not a crossing; its tests reach
+  respx through a transport bridge in `tests/conftest.py`.
 - **Errors**: typed hierarchy mapping `{error_code, message}`; response-shape and
    editor failures also stay under `XMagicError`; never swallow bodies.
 - **Streaming**: one SSE parser (httpx-sse) shared by SDK and CLI; events typed as
