@@ -5,6 +5,26 @@ the plan and [TODO.md](TODO.md) for what's next.
 
 ---
 
+## 2026-12-28 — `openai` floor raised to 1.55.3
+
+The declared `[openai]` floor, 1.30, had been broken for as long as `httpx`
+0.28 has existed: every release before 1.55.3 builds its client with
+`proxies=`, which 0.28 removed, so the adapter raised `TypeError` on the first
+request. A resolver honouring only our pins could produce that pair. The floor
+is now `>=1.55.3,<4`.
+
+- **Bisected, not assumed.** 1.55.2 fails the OpenAI adapter tests (9
+  failed, 28 errors); 1.55.3 passes all 152. 1.30, 1.40 and 1.54.5 fail the
+  same way as 1.55.2.
+- **CI tests the floor now.** One matrix entry runs the OpenAI adapter test
+  files on `openai==1.55.3` with the LiteLLM tests deselected. litellm
+  itself requires `openai>=2.20`, so layering an old `openai` underneath it
+  breaks litellm's import, which is about the overlay, not about us.
+- **Seen and left alone:** on `httpx` 0.27, which `httpx>=0.27` still allows,
+  14 xMagic client tests fail. The cause is that they assert on exact request
+  bytes and 0.28 started writing JSON compactly. The SDK behaves the same on
+  both versions, so this only affects the tests and is a separate decision.
+
 ## 2026-12-20 — `openai` 3.x supported
 
 The cap from #76 is lifted: `[openai]` is now `>=1.30,<4`. `openai` 3.0 moved
@@ -26,7 +46,7 @@ failures, all 401s). The adapter itself needed nothing.
   `httpx2` object anywhere, so the #34 decision stands.
 - The declared floor, `openai` 1.30, does not run against `httpx` 0.28
   (it passes the removed `proxies=`). That was already true before this
-  change and is left for a separate floor bump.
+  change; the floor was raised to 1.55.3 on 2026-12-28.
 - Resolving 3.x pulls litellm 1.95 → 1.114 and `httpx2` 2.9 → 2.18. That
   adds 16 pydantic `ReadOnly` warnings from inside litellm, none from here.
 
