@@ -12,11 +12,16 @@ codebase.**
 
 ### Fixed
 
-- **The `[openai]` extra supports `openai` 3.x** (`>=1.30,<4`). 3.x sends
+- **The `[openai]` extra supports `openai` 3.x** (`>=1.55.3,<4`). 3.x sends
   requests through `httpx2` instead of `httpx`; the adapter needed no change,
   but its tests mock through `respx`, which sees only `httpx`, so the extra was
   briefly capped at `<3` (#76). The suite now bridges the SDK's `httpx2`
   transport to `respx`, and CI runs it on both 3.x and 2.x.
+
+- **The `[openai]` extra's floor is `openai>=1.55.3`, up from `1.30`.**
+  Releases before 1.55.3 pass `httpx` a `proxies=` argument that `httpx` 0.28
+  removed, so with a current `httpx` the adapter failed on its first call.
+  1.55.3 is the first release that works on 0.28, and CI now tests it.
 
 - **`response_format=` works alongside `tools=`.** A completion that returned
   tool calls was still validated against the requested schema, so the

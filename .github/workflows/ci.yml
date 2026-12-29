@@ -68,6 +68,20 @@ jobs:
         if: matrix.python-version == '3.12'
         run: uv run --with 'openai>=2,<3' pytest
 
+      # The declared floor of `[openai]`. It sat broken for months because
+      # nothing ran it: before 1.55.3 the SDK passes httpx 0.28 a `proxies=`
+      # it no longer accepts. Only the OpenAI adapter's files, with LiteLLM
+      # deselected: litellm requires openai>=2.20, so an old openai layered
+      # under it breaks litellm's own import, which says nothing about ours.
+      - name: Test against the openai floor
+        if: matrix.python-version == '3.12'
+        run: >-
+          uv run --with 'openai==1.55.3' pytest -k 'not litellm and not LiteLLM'
+          tests/test_openai_provider.py tests/test_tool_calling.py
+          tests/test_tool_loop.py tests/test_structured_output.py
+          tests/test_response_ids.py tests/test_stream_close.py
+          tests/test_cli_schema.py tests/test_cli_chat.py
+
   build:
     name: build distributions
     runs-on: ubuntu-latest
